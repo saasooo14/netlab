@@ -54,9 +54,12 @@ def check_mine(spec):
 def check(spec):
     """Return a list of problems in the description (an empty list means it looks fine).
 
-    Week 2 task: report any IP address that is used by more than one host.
+    1. Any IP address (IPv4 or IPv6) used by more than one host.
+    2. Any link that names a switch or host that doesn't exist.
     """
     problems = []
+
+    # 1. Duplicate addresses
     seen = {}  # address -> name of the first host that used it
     for host in spec["hosts"]:
         for key in ("ip", "ipv6"):
@@ -70,6 +73,14 @@ def check(spec):
                 problems.append(f"{host['name']} and {seen[address]} both use {address}")
             else:
                 seen[address] = host["name"]
+
+    # 2. Links must join nodes that exist
+    nodes = set(spec["switches"]) | {host["name"] for host in spec["hosts"]}
+    for a, b in spec["links"]:
+        for end in (a, b):
+            if end not in nodes:
+                problems.append(f"link [{a}, {b}] uses {end}, which isn't a switch or host")
+
     return problems
 
 
