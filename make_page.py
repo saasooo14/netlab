@@ -76,6 +76,7 @@ def mermaid_diagram(spec):
         return name       # a switch: just its name
 
     lines = ["graph LR"]
+    lines = ["graph TD"]
     for a, b in spec["links"]:
         lines.append(f"  {node(a)} --- {node(b)}")
     return "\n".join(lines)

@@ -18,14 +18,14 @@
 <p class="meta">Student ID ending 1953 · generated from <code>topology.yaml</code> by <code>make_page.py</code> on 2026-12-09</p>
 <p id="summary">3 switches, 6 hosts and 8 links, on IPv4 <code>10.53.0.0/16</code> and IPv6 <code>fd00:1953::/32</code>.
 The same file builds this network in Mininet and generates this page.</p>
-<p>Repository: <a id="repository" href="https://github.com/YOUR-USERNAME/YOUR-REPOSITORY">https://github.com/YOUR-USERNAME/YOUR-REPOSITORY</a></p>
+<p>Repository: <a id="repository" href="https://github.com/saasooo14/netlab">https://github.com/saasooo14/netlab</a></p>
 
 <h2>The network</h2>
 <section id="hosts"><table><thead><tr><th>Host</th><th>IPv4</th><th>IPv6</th><th>Switch</th></tr></thead><tbody><tr><td>h1</td><td><code>10.53.0.1/24</code></td><td><code>fd00:1953::1/64</code></td><td>s1</td></tr><tr><td>h2</td><td><code>10.53.0.2/24</code></td><td><code>fd00:1953::2/64</code></td><td>s1</td></tr><tr><td>h3</td><td><code>10.53.0.3/24</code></td><td><code>fd00:1953::3/64</code></td><td>s2</td></tr><tr><td>h4</td><td><code>10.53.0.4/24</code></td><td><code>fd00:1953::4/64</code></td><td>s2</td></tr><tr><td>h5</td><td><code>10.53.0.5/24</code></td><td><code>fd00:1953::5/64</code></td><td>s3</td></tr><tr><td>h6</td><td><code>10.53.0.6/24</code></td><td><code>fd00:1953::6/64</code></td><td>s3</td></tr></tbody></table></section>
 <h3>Links</h3>
 <section id="links"><ul><li>h1 — s1</li><li>h2 — s1</li><li>h3 — s2</li><li>h4 — s2</li><li>h5 — s3</li><li>h6 — s3</li><li>s1 — s2</li><li>s2 — s3</li></ul></section>
 <h3>Diagram</h3>
-<pre class="mermaid" id="diagram">graph LR
+<pre class="mermaid" id="diagram">graph TD
   h1[&quot;h1&lt;br&gt;10.53.0.1&quot;] --- s1
   h2[&quot;h2&lt;br&gt;10.53.0.2&quot;] --- s1
   h3[&quot;h3&lt;br&gt;10.53.0.3&quot;] --- s2
@@ -97,13 +97,13 @@ PROBLEM: link [s3, s9] uses s9, which isn&#x27;t a switch or host
 Fix the description and try again.</pre></section>
 
 <h2>What I learned</h2>
-<section id="answers"><section id="answer-planes"><h3>Where are the data, control and management planes in your network?</h3><p>(Not answered yet.)</p></section>
-<section id="answer-learning"><h3>How did your switches learn which port leads to each host? Use your MAC table evidence.</h3><p>(Not answered yet.)</p></section>
-<section id="answer-kind"><h3>Which of the four kinds of programmability is this assignment (a network described as data, then built and documented by scripts)? Why isn&#x27;t it any of the other three?</h3><p>(Not answered yet.)</p></section>
-<section id="answer-two_am"><h3>Week 1&#x27;s 2 a.m. change on 40 switches: what would be different if those switches were described like your network?</h3><p>(Not answered yet.)</p></section>
-<section id="answer-model"><h3>What&#x27;s the difference between your network&#x27;s data model and its serialisation? Use YAML and JSON as the example.</h3><p>(Not answered yet.)</p></section>
-<section id="answer-check"><h3>Why is it better to catch bad data in check() than with pingall? What did IPv6 notice about a duplicate address that IPv4 didn&#x27;t?</h3><p>(Not answered yet.)</p></section>
-<section id="answer-git"><h3>What does your Git history give you that copying files into folders named topology-v2-final wouldn&#x27;t?</h3><p>(Not answered yet.)</p></section></section>
+<section id="answers"><section id="answer-planes"><h3>Where are the data, control and management planes in your network?</h3><p>data plane: s1, s2, s3; control plane: no seperate control plane; management plane: topology.yaml, build_topo.py, make_page.py and the Mininet CLI</p></section>
+<section id="answer-learning"><h3>How did your switches learn which port leads to each host? Use your MAC table evidence.</h3><p>When a frame arrives, the switch reads its source MAC address and records the MAC address-to-port mapping. s1 learned h1 on port 1 and h2 on port 2.h3 to h6 are not connected directly to s1, but they all appear on port 3, because their frames reach s1 through the link connecting s1 to s2.the switch learns the MAC addresses automatically by observing incoming frames</p></section>
+<section id="answer-kind"><h3>Which of the four kinds of programmability is this assignment (a network described as data, then built and documented by scripts)? Why isn&#x27;t it any of the other three?</h3><p>Automated configuration management, because my network is described in topology.yaml (a source of truth), validated by check(), reviewed with git diff, and built and documented by build_topo.py and make_page.py. It is not (a) because I did not change how packets are processed or introduce new packet headers using P4. It is not (b) because there is no external controller; the switches learn MAC addresses themselves. It is not (c) because I did not use schema-defined device APIs such as NETCONF, RESTCONF or gNMI with YANG.</p></section>
+<section id="answer-two_am"><h3>Week 1&#x27;s 2 a.m. change on 40 switches: what would be different if those switches were described like your network?</h3><p>Change one topology.yaml file once, check it with check() before anything is built, and a script would automatically build and configure the network. If something went wrong, I could revert to an earlier working version using Git.</p></section>
+<section id="answer-model"><h3>What&#x27;s the difference between your network&#x27;s data model and its serialisation? Use YAML and JSON as the example.</h3><p>Data model is the abstract representation of the network (what things exist and how they connect). serialisation is the format used to represent and store that model as data. YAML and JSON files are different serialisations of the same model: build_topo.py built the same network topology from both.</p></section>
+<section id="answer-check"><h3>Why is it better to catch bad data in check() than with pingall? What did IPv6 notice about a duplicate address that IPv4 didn&#x27;t?</h3><p>pingall only finds a problem after the network is built, and with a duplicate it showed 11/12 hosts reachable, without saying which configuration caused the problem. check() finds it before the network is built and says exactly which configuration has a problem through the PROBLEM lines (see evidence/check.txt). IPv6 marked the copied address as dadfailed because of Duplicate Address Detection, IPv4 accepted the duplicate address as secondary without showing a warning</p></section>
+<section id="answer-git"><h3>What does your Git history give you that copying files into folders named topology-v2-final wouldn&#x27;t?</h3><p>Git history records every change as a commit for every change. Can go back to any previous commit or working version. topology-v2-final only keep separate copies of files. No proper history of changes, who made them or why they were made.</p></section></section>
 
 <script type="application/json" id="topology-data">{
   "student_id_last4": "1953",

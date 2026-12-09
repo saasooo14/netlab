@@ -3,27 +3,27 @@
 # leave a blank line between paragraphs. Refer to YOUR network and YOUR evidence.
 # Never put your name or full student ID here: the page is public.
 
-repository: https://github.com/YOUR-USERNAME/YOUR-REPOSITORY
+repository: https://github.com/saasooo14/netlab
 
 answers:
   planes:
     question: "Where are the data, control and management planes in your network?"
-    answer: ""
+    answer: "data plane: s1, s2, s3; control plane: no seperate control plane; management plane: topology.yaml, build_topo.py, make_page.py and the Mininet CLI"
   learning:
     question: "How did your switches learn which port leads to each host? Use your MAC table evidence."
-    answer: ""
+    answer: "When a frame arrives, the switch reads its source MAC address and records the MAC address-to-port mapping. s1 learned h1 on port 1 and h2 on port 2.h3 to h6 are not connected directly to s1, but they all appear on port 3, because their frames reach s1 through the link connecting s1 to s2.the switch learns the MAC addresses automatically by observing incoming frames"
   kind:
     question: "Which of the four kinds of programmability is this assignment (a network described as data, then built and documented by scripts)? Why isn't it any of the other three?"
-    answer: ""
+    answer: "Automated configuration management, because my network is described in topology.yaml (a source of truth), validated by check(), reviewed with git diff, and built and documented by build_topo.py and make_page.py. It is not (a) because I did not change how packets are processed or introduce new packet headers using P4. It is not (b) because there is no external controller; the switches learn MAC addresses themselves. It is not (c) because I did not use schema-defined device APIs such as NETCONF, RESTCONF or gNMI with YANG."
   two_am:
     question: "Week 1's 2 a.m. change on 40 switches: what would be different if those switches were described like your network?"
-    answer: ""
+    answer: "Change one topology.yaml file once, check it with check() before anything is built, and a script would automatically build and configure the network. If something went wrong, I could revert to an earlier working version using Git."
   model:
     question: "What's the difference between your network's data model and its serialisation? Use YAML and JSON as the example."
-    answer: ""
+    answer: "Data model is the abstract representation of the network (what things exist and how they connect). serialisation is the format used to represent and store that model as data. YAML and JSON files are different serialisations of the same model: build_topo.py built the same network topology from both."
   check:
     question: "Why is it better to catch bad data in check() than with pingall? What did IPv6 notice about a duplicate address that IPv4 didn't?"
-    answer: ""
+    answer: "pingall only finds a problem after the network is built, and with a duplicate it showed 11/12 hosts reachable, without saying which configuration caused the problem. check() finds it before the network is built and says exactly which configuration has a problem through the PROBLEM lines (see evidence/check.txt). IPv6 marked the copied address as dadfailed because of Duplicate Address Detection, IPv4 accepted the duplicate address as secondary without showing a warning"
   git:
     question: "What does your Git history give you that copying files into folders named topology-v2-final wouldn't?"
-    answer: ""
+    answer: "Git history records every change as a commit for every change. Can go back to any previous commit or working version. topology-v2-final only keep separate copies of files. No proper history of changes, who made them or why they were made."
