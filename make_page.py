@@ -58,27 +58,27 @@ def hosts_section(spec):
 
 
 def links_section(spec):
-    """TODO (assignment): return HTML listing every link in spec["links"].
-
-    For example, for links [h1, s1] and [s1, s2] return:
-        <ul><li>h1 — s1</li><li>s1 — s2</li></ul>
-    Use esc() on every name, as hosts_section() does.
-    """
-    return "<p>TODO: list the links.</p>"
+    """Return HTML listing every link in spec["links"], e.g. <ul><li>h1 — s1</li></ul>."""
+    items = "".join(f"<li>{esc(a)} — {esc(b)}</li>" for a, b in spec["links"])
+    return f"<ul>{items}</ul>"
 
 
 def mermaid_diagram(spec):
-    """TODO (assignment): return Mermaid text that draws the network, built from spec["links"].
+    """Return Mermaid text that draws the network, one line per link.
 
-    Mermaid turns text like this into a diagram in the browser:
-        graph LR
-          h1 --- s1
-          s1 --- s2
-    Start with "graph LR", then add one line per link. For extra credit, show each host's
-    IPv4 address in its box, e.g.  h1["h1<br>10.NN.0.1"] --- s1
+    Hosts show their IPv4 address in their box, e.g. h1["h1<br>10.53.0.1"] --- s1
     """
-    return "graph LR\n  todo[Diagram not generated yet]"
+    ipv4 = {host["name"]: host["ip"].split("/")[0] for host in spec["hosts"]}
 
+    def node(name):
+        if name in ipv4:  # a host: label it with its IPv4 address
+            return f'{name}["{name}<br>{ipv4[name]}"]'
+        return name       # a switch: just its name
+
+    lines = ["graph LR"]
+    for a, b in spec["links"]:
+        lines.append(f"  {node(a)} --- {node(b)}")
+    return "\n".join(lines)
 
 def evidence_section(ev_id, path, title):
     if os.path.exists(path) and open(path).read().strip():
