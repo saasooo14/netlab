@@ -1,0 +1,3 @@
+traceroute to 10.53.32.10 (10.53.32.10), 30 hops max, 60 byte packets
+ 1  10.53.1.1  0.671 ms  0.016 ms  0.009 ms
+ 2  10.53.13.2  0.022 ms !N * *

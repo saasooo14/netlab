@@ -13,7 +13,7 @@ Published page: https://saasooo14.github.io/netlab/
 
 
 \## AI use
-
+Week 3 lab: Claude guided me through the steps and wrote check_paths() in routers.py. I ran the lab and checked the results myself.
 
 
 \- \*\*Tool:\*\* Claude (Anthropic), used as a chat assistant.
