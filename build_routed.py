@@ -151,7 +151,27 @@ def check_paths(spec):
     find hosts, routers and next hops changes.
     """
     problems = []
-    # TODO: your code here
+    for src, (_, first_router) in hosts(spec).items():
+        for dst, (destination, _) in hosts(spec).items():
+            if src == dst:
+                continue
+            router = first_router
+            path = [router]
+            while True:
+                action, next_hop = lookup(spec, router, destination)
+                if action == "connected":
+                    break
+                if action == "none":
+                    problems.append(f"{src} to {dst}: {router} has no route to {destination}")
+                    break
+                router = owner(spec, next_hop)
+                if router not in spec["routers"]:
+                    problems.append(f"{src} to {dst}: next hop {next_hop} isn't a router")
+                    break
+                path.append(router)
+                if router in path[:-1]:
+                    problems.append(f"{src} to {dst}: loop {' -> '.join(path)}")
+                    break
     return problems
 
 

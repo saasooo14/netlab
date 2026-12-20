@@ -1,10 +1,56 @@
-r1:
-- to: 10.53.32.0/24
-  via: 10.53.12.2
-- to: 10.53.32.0/20
-  via: 10.53.13.2
-r3:
-- to: 10.53.32.0/20
-  via: 10.53.23.2
-- to: 10.53.1.0/24
-  via: 10.53.13.1
+# My company network: head office plus three branches, joined in a square of routers.
+# 10.53.16.0/22 is the branch block: sales, engineering and warehouse. Head office is outside it.
+
+student_id_last4: "1953"
+
+routers: [r1, r2, r3, r4]
+
+lans:
+  - name: head-office
+    network: 10.53.40.0/24
+    router: r1
+    host: h1
+  - name: sales
+    network: 10.53.16.0/24
+    router: r2
+    host: h2
+  - name: engineering
+    network: 10.53.17.0/24
+    router: r3
+    host: h3
+  - name: warehouse
+    network: 10.53.18.0/24
+    router: r4
+    host: h4
+
+links:
+  - [r1, r2, 10.53.12.0/30]
+  - [r2, r3, 10.53.23.0/30]
+  - [r3, r4, 10.53.34.0/30]
+  - [r1, r4, 10.53.14.0/30]
+
+routes:
+  r1:
+    - to: 10.53.16.0/22      # summary: all three branches
+      via: 10.53.12.2
+    - to: 10.53.18.0/24      # warehouse: shorter way, straight to r4
+      via: 10.53.14.2
+  r2:
+    - to: 10.53.40.0/24
+      via: 10.53.12.1
+    - to: 10.53.17.0/24
+      via: 10.53.23.2
+    - to: 10.53.18.0/24
+      via: 10.53.23.2
+  r3:
+    - to: 10.53.40.0/24
+      via: 10.53.23.1
+    - to: 10.53.16.0/24
+      via: 10.53.23.1
+    - to: 10.53.18.0/24
+      via: 10.53.34.2
+  r4:
+    - to: 10.53.17.0/24
+      via: 10.53.34.1
+    - to: 10.53.16.0/24
+      via: 10.53.34.1
