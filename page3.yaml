@@ -1,19 +1,35 @@
-# page3.yaml: the words on your Week 3 page. make_page3.py puts each answer under its question.
-# A few sentences each, in your own words, about YOUR network and YOUR evidence.
-# Leave a blank line between paragraphs. Never put your name or full student ID here.
+# page3.yaml: the words on my Week 3 page. make_page3.py puts each answer under its question.
 
-repository: https://github.com/YOUR-USERNAME/YOUR-REPOSITORY
+repository: https://github.com/saasooo14/netlab
 
 answers:
   design:
     question: "Describe your design: why these routers, LANs and links, and how you chose the addresses."
-    answer: ""
+    answer: |
+      My network is a company with a head office and three branches: sales, engineering and warehouse. Head office is the main site and the branches manage smaller things. Each site has its own router and LAN.
+
+      I connected the four routers in a square so there is a backup path. If one link breaks, there is still another way round, so the network does not have to go totally down.
+
+      I gave the branches neighbouring networks, 10.53.16.0, 10.53.17.0 and 10.53.18.0, so that one route, 10.53.16.0/22, can cover all three. Head office is 10.53.40.0, outside that range.
   summary:
     question: "Which route summarises several LANs? Which networks does it cover, why is it correct, and what else would it attract if you added a network inside its range?"
-    answer: ""
+    answer: |
+      My summary route is on r1: 10.53.16.0/22 via r2 (10.53.12.2). It covers 10.53.16.0 to 10.53.19.255, which includes sales, engineering and warehouse but not head office. It is correct because r2 can deliver to sales and has routes to the other two.
+
+      The warehouse also has its own /24 route straight to r4, because going through r2 and r3 would waste resources. r1 uses the /24 for the warehouse because the longest prefix wins.
+
+      The range also covers 10.53.19.0/24, which I do not use. If I added a new branch there behind r4, r1 would send its traffic to r2, which is the wrong place, and r2 would have no route for it. I would need to add a specific route for it.
   failure:
     question: "When you took a link down, what happened, and why couldn't your routes recover even though another path existed? What would have recovered?"
-    answer: ""
+    answer: |
+      I took down the link between r1 and r2. After that, h1 could not reach h3 in engineering. The trace stopped at r1 with !N, and r1 said "Network is unreachable", because its 10.53.16.0/22 route used that link and was removed with it.
+
+      There was still another path, r1 to r4 to r3. r1 did not use it because my routes are static. They are written by hand, so they cannot change by themselves when a link fails.
+
+      A routing protocol such as OSPF would have recovered, because the routers tell each other about the broken link and work out new routes.
   control_plane:
     question: "In your network, what was the control plane? Who worked out the routes, and what does that mean for a network of 40 routers?"
-    answer: ""
+    answer: |
+      The control plane was people, not the routers. The 11 static routes were worked out by hand, with AI help, and written in network.yaml. The routers only followed them. check_paths() checked the routes for loops and missing routes before they were applied.
+
+      For 40 routers this would take a lot of time, and every change or broken link would mean working out the routes again by hand. A routing protocol such as OSPF would do that automatically.

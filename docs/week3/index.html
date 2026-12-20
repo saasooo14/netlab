@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network 1953: routed, from data</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1f2937; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; } h2 { margin-top: 2.2rem; border-bottom: 1px solid #e5e7eb; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-bottom: 1rem; } th, td { border-bottom: 1px solid #e5e7eb; padding: .35rem .5rem; text-align: left; }
+  pre { background: #111827; color: #f3f4f6; padding: .8rem; border-radius: .4rem; overflow-x: auto; font-size: .82rem; }
+  pre.mermaid { background: none; color: inherit; } pre.missing { background: #fef2f2; color: #991b1b; }
+  .meta, .file { color: #6b7280; font-size: .85rem; } code { font-size: .88em; }
+</style>
+</head>
+<body>
+<p class="meta"><a href="../">← Week 2: my network, built from data</a></p>
+<h1>My routed network, from data</h1>
+<p class="meta">Student ID ending 1953 · generated from <code>network.yaml</code> by <code>make_page3.py</code> on 2026-12-20</p>
+<p id="summary">4 routers, 4 LANs and 4 router links, with 11 static routes, on <code>10.53.0.0/16</code>.
+Every route was checked for loops and missing routes before it reached a router.</p>
+<p>Repository: <a id="repository" href="https://github.com/saasooo14/netlab">https://github.com/saasooo14/netlab</a></p>
+
+<h2>The network</h2>
+<h3>LANs</h3>
+<section id="lans"><table><thead><tr><th>LAN</th><th>Network</th><th>Router (.1)</th><th>Host (.10)</th></tr></thead><tbody><tr><td>head-office</td><td><code>10.53.40.0/24</code></td><td>r1</td><td>h1 <code>10.53.40.10</code></td></tr><tr><td>sales</td><td><code>10.53.16.0/24</code></td><td>r2</td><td>h2 <code>10.53.16.10</code></td></tr><tr><td>engineering</td><td><code>10.53.17.0/24</code></td><td>r3</td><td>h3 <code>10.53.17.10</code></td></tr><tr><td>warehouse</td><td><code>10.53.18.0/24</code></td><td>r4</td><td>h4 <code>10.53.18.10</code></td></tr></tbody></table></section>
+<h3>Router links</h3>
+<section id="links"><table><thead><tr><th>Link</th><th>Network</th></tr></thead><tbody><tr><td>r1 — r2</td><td><code>10.53.12.0/30</code></td></tr><tr><td>r2 — r3</td><td><code>10.53.23.0/30</code></td></tr><tr><td>r3 — r4</td><td><code>10.53.34.0/30</code></td></tr><tr><td>r1 — r4</td><td><code>10.53.14.0/30</code></td></tr></tbody></table></section>
+<h3>Diagram</h3>
+<pre class="mermaid" id="diagram">graph LR
+  h1[&quot;h1&lt;br&gt;10.53.40.10&quot;] --- r1((r1))
+  h2[&quot;h2&lt;br&gt;10.53.16.10&quot;] --- r2((r2))
+  h3[&quot;h3&lt;br&gt;10.53.17.10&quot;] --- r3((r3))
+  h4[&quot;h4&lt;br&gt;10.53.18.10&quot;] --- r4((r4))
+  r1((r1)) ---|10.53.12.0/30| r2((r2))
+  r2((r2)) ---|10.53.23.0/30| r3((r3))
+  r3((r3)) ---|10.53.34.0/30| r4((r4))
+  r1((r1)) ---|10.53.14.0/30| r4((r4))</pre>
+
+<h2>Routing tables</h2>
+<section id="routing-tables"><h3>r1</h3><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead><tbody><tr><td><code>10.53.12.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.14.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.18.0/24</code></td><td>via 10.53.14.2</td></tr><tr><td><code>10.53.40.0/24</code></td><td>directly connected</td></tr><tr><td><code>10.53.16.0/22</code></td><td>via 10.53.12.2</td></tr></tbody></table><h3>r2</h3><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead><tbody><tr><td><code>10.53.12.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.23.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.16.0/24</code></td><td>directly connected</td></tr><tr><td><code>10.53.17.0/24</code></td><td>via 10.53.23.2</td></tr><tr><td><code>10.53.18.0/24</code></td><td>via 10.53.23.2</td></tr><tr><td><code>10.53.40.0/24</code></td><td>via 10.53.12.1</td></tr></tbody></table><h3>r3</h3><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead><tbody><tr><td><code>10.53.23.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.34.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.16.0/24</code></td><td>via 10.53.23.1</td></tr><tr><td><code>10.53.17.0/24</code></td><td>directly connected</td></tr><tr><td><code>10.53.18.0/24</code></td><td>via 10.53.34.2</td></tr><tr><td><code>10.53.40.0/24</code></td><td>via 10.53.23.1</td></tr></tbody></table><h3>r4</h3><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead><tbody><tr><td><code>10.53.14.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.34.0/30</code></td><td>directly connected</td></tr><tr><td><code>10.53.16.0/24</code></td><td>via 10.53.34.1</td></tr><tr><td><code>10.53.17.0/24</code></td><td>via 10.53.34.1</td></tr><tr><td><code>10.53.18.0/24</code></td><td>directly connected</td></tr><tr><td><code>10.53.40.0/24</code></td><td>via 10.53.14.1</td></tr></tbody></table></section>
+
+<h2>Evidence from the running network</h2>
+<section id="evidence"><h3>Every router&#x27;s routing table: ip route</h3>
+<p class="file">evidence3/routes.txt</p>
+<pre id="evidence-routes">== r1
+10.53.12.0/30 dev r1-eth1 proto kernel scope link src 10.53.12.1 
+10.53.14.0/30 dev r1-eth2 proto kernel scope link src 10.53.14.1 
+10.53.16.0/22 via 10.53.12.2 dev r1-eth1 
+10.53.18.0/24 via 10.53.14.2 dev r1-eth2 
+10.53.40.0/24 dev r1-eth0 proto kernel scope link src 10.53.40.1 
+== r2
+10.53.12.0/30 dev r2-eth1 proto kernel scope link src 10.53.12.2 
+10.53.16.0/24 dev r2-eth0 proto kernel scope link src 10.53.16.1 
+10.53.17.0/24 via 10.53.23.2 dev r2-eth2 
+10.53.18.0/24 via 10.53.23.2 dev r2-eth2 
+10.53.23.0/30 dev r2-eth2 proto kernel scope link src 10.53.23.1 
+10.53.40.0/24 via 10.53.12.1 dev r2-eth1 
+== r3
+10.53.16.0/24 via 10.53.23.1 dev r3-eth1 
+10.53.17.0/24 dev r3-eth0 proto kernel scope link src 10.53.17.1 
+10.53.18.0/24 via 10.53.34.2 dev r3-eth2 
+10.53.23.0/30 dev r3-eth1 proto kernel scope link src 10.53.23.2 
+10.53.34.0/30 dev r3-eth2 proto kernel scope link src 10.53.34.1 
+10.53.40.0/24 via 10.53.23.1 dev r3-eth1 
+== r4
+10.53.14.0/30 dev r4-eth2 proto kernel scope link src 10.53.14.2 
+10.53.16.0/24 via 10.53.34.1 dev r4-eth1 
+10.53.17.0/24 via 10.53.34.1 dev r4-eth1 
+10.53.18.0/24 dev r4-eth0 proto kernel scope link src 10.53.18.1 
+10.53.34.0/30 dev r4-eth1 proto kernel scope link src 10.53.34.2 
+10.53.40.0/24 via 10.53.14.1 dev r4-eth2</pre>
+<h3>From one host to every other: traceroute</h3>
+<p class="file">evidence3/traces.txt</p>
+<pre id="evidence-traces">traceroute to 10.53.16.10 (10.53.16.10), 30 hops max, 60 byte packets
+ 1  10.53.40.1  1.856 ms  0.099 ms  0.026 ms
+ 2  10.53.12.2  1.240 ms  0.046 ms  0.020 ms
+ 3  10.53.16.10  0.183 ms * *
+traceroute to 10.53.17.10 (10.53.17.10), 30 hops max, 60 byte packets
+ 1  10.53.40.1  0.122 ms  0.014 ms  0.012 ms
+ 2  10.53.12.2  0.135 ms * *
+ 3  10.53.23.2  1.070 ms  0.065 ms  0.025 ms
+ 4  10.53.17.10  0.305 ms * *
+traceroute to 10.53.18.10 (10.53.18.10), 30 hops max, 60 byte packets
+ 1  10.53.40.1  0.185 ms  0.024 ms  0.017 ms
+ 2  10.53.14.2  0.510 ms  0.037 ms  0.026 ms
+ 3  10.53.18.10  0.352 ms * *</pre>
+<h3>Your summary route at work: ip route get</h3>
+<p class="file">evidence3/summary.txt</p>
+<pre id="evidence-summary">10.53.16.10 via 10.53.12.2 dev r1-eth1 src 10.53.12.1 uid 0 
+    cache 
+10.53.17.10 via 10.53.12.2 dev r1-eth1 src 10.53.12.1 uid 0 
+    cache</pre>
+<h3>A link goes down: what static routes do</h3>
+<p class="file">evidence3/failure.txt</p>
+<pre id="evidence-failure">traceroute to 10.53.17.10 (10.53.17.10), 5 hops max, 60 byte packets
+ 1  10.53.40.1  0.084 ms !N
+RTNETLINK answers: Network is unreachable</pre>
+<h3>check_paths() stopping a loop and a missing route</h3>
+<p class="file">evidence3/check.txt</p>
+<pre id="evidence-check">PROBLEM: h2 to h4: loop r2 -&gt; r3 -&gt; r2
+PROBLEM: h3 to h4: loop r3 -&gt; r2 -&gt; r3
+Fix the description and try again: nothing was built.
+PROBLEM: h4 to h1: r4 has no route to 10.53.40.10
+Fix the description and try again: nothing was built.</pre></section>
+
+<h2>What I learned</h2>
+<section id="answers"><section id="answer-design"><h3>Describe your design: why these routers, LANs and links, and how you chose the addresses.</h3><p>My network is a company with a head office and three branches: sales, engineering and warehouse. Head office is the main site and the branches manage smaller things. Each site has its own router and LAN.</p><p>I connected the four routers in a square so there is a backup path. If one link breaks, there is still another way round, so the network does not have to go totally down.</p><p>I gave the branches neighbouring networks, 10.53.16.0, 10.53.17.0 and 10.53.18.0, so that one route, 10.53.16.0/22, can cover all three. Head office is 10.53.40.0, outside that range.</p></section>
+<section id="answer-summary"><h3>Which route summarises several LANs? Which networks does it cover, why is it correct, and what else would it attract if you added a network inside its range?</h3><p>My summary route is on r1: 10.53.16.0/22 via r2 (10.53.12.2). It covers 10.53.16.0 to 10.53.19.255, which includes sales, engineering and warehouse but not head office. It is correct because r2 can deliver to sales and has routes to the other two.</p><p>The warehouse also has its own /24 route straight to r4, because going through r2 and r3 would waste resources. r1 uses the /24 for the warehouse because the longest prefix wins.</p><p>The range also covers 10.53.19.0/24, which I do not use. If I added a new branch there behind r4, r1 would send its traffic to r2, which is the wrong place, and r2 would have no route for it. I would need to add a specific route for it.</p></section>
+<section id="answer-failure"><h3>When you took a link down, what happened, and why couldn&#x27;t your routes recover even though another path existed? What would have recovered?</h3><p>I took down the link between r1 and r2. After that, h1 could not reach h3 in engineering. The trace stopped at r1 with !N, and r1 said &quot;Network is unreachable&quot;, because its 10.53.16.0/22 route used that link and was removed with it.</p><p>There was still another path, r1 to r4 to r3. r1 did not use it because my routes are static. They are written by hand, so they cannot change by themselves when a link fails.</p><p>A routing protocol such as OSPF would have recovered, because the routers tell each other about the broken link and work out new routes.</p></section>
+<section id="answer-control_plane"><h3>In your network, what was the control plane? Who worked out the routes, and what does that mean for a network of 40 routers?</h3><p>The control plane was people, not the routers. The 11 static routes were worked out by hand, with AI help, and written in network.yaml. The routers only followed them. check_paths() checked the routes for loops and missing routes before they were applied.</p><p>For 40 routers this would take a lot of time, and every change or broken link would mean working out the routes again by hand. A routing protocol such as OSPF would do that automatically.</p></section></section>
+
+<script type="application/json" id="network-data">{
+  "student_id_last4": "1953",
+  "routers": [
+    "r1",
+    "r2",
+    "r3",
+    "r4"
+  ],
+  "lans": [
+    {
+      "name": "head-office",
+      "network": "10.53.40.0/24",
+      "router": "r1",
+      "host": "h1"
+    },
+    {
+      "name": "sales",
+      "network": "10.53.16.0/24",
+      "router": "r2",
+      "host": "h2"
+    },
+    {
+      "name": "engineering",
+      "network": "10.53.17.0/24",
+      "router": "r3",
+      "host": "h3"
+    },
+    {
+      "name": "warehouse",
+      "network": "10.53.18.0/24",
+      "router": "r4",
+      "host": "h4"
+    }
+  ],
+  "links": [
+    [
+      "r1",
+      "r2",
+      "10.53.12.0/30"
+    ],
+    [
+      "r2",
+      "r3",
+      "10.53.23.0/30"
+    ],
+    [
+      "r3",
+      "r4",
+      "10.53.34.0/30"
+    ],
+    [
+      "r1",
+      "r4",
+      "10.53.14.0/30"
+    ]
+  ],
+  "routes": {
+    "r1": [
+      {
+        "to": "10.53.16.0/22",
+        "via": "10.53.12.2"
+      },
+      {
+        "to": "10.53.18.0/24",
+        "via": "10.53.14.2"
+      }
+    ],
+    "r2": [
+      {
+        "to": "10.53.40.0/24",
+        "via": "10.53.12.1"
+      },
+      {
+        "to": "10.53.17.0/24",
+        "via": "10.53.23.2"
+      },
+      {
+        "to": "10.53.18.0/24",
+        "via": "10.53.23.2"
+      }
+    ],
+    "r3": [
+      {
+        "to": "10.53.40.0/24",
+        "via": "10.53.23.1"
+      },
+      {
+        "to": "10.53.16.0/24",
+        "via": "10.53.23.1"
+      },
+      {
+        "to": "10.53.18.0/24",
+        "via": "10.53.34.2"
+      }
+    ],
+    "r4": [
+      {
+        "to": "10.53.40.0/24",
+        "via": "10.53.14.1"
+      },
+      {
+        "to": "10.53.17.0/24",
+        "via": "10.53.34.1"
+      },
+      {
+        "to": "10.53.16.0/24",
+        "via": "10.53.34.1"
+      }
+    ]
+  }
+}</script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true });
+</script>
+</body>
+</html>

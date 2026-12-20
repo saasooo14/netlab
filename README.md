@@ -38,3 +38,7 @@ Week 3 lab: Claude guided me through the steps and wrote check_paths() in router
 
 &#x20; and reviewed all code and text so I can explain it.
 
+
+## AI use: Week 3 assignment
+
+I used Claude. It suggested the addresses and routes for my design, wrote check_paths() in build_routed.py and routing_tables_section() in make_page3.py, and turned my short answers into the text in page3.yaml. I chose the type of network, its shape and how many LANs the summary route covers, ran everything and collected the evidence.

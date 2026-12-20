@@ -65,7 +65,20 @@ def routing_tables_section(spec):
         <tr><td>10.7.12.0/30</td><td>directly connected</td></tr> ...</table>
     Use esc() on every value.
     """
-    return "<p>TODO: show each router's routing table.</p>"
+    parts = []
+    for router in spec["routers"]:
+        entries = [(i.network, "directly connected") for i in plan(spec)[router]]
+        for r in (spec.get("routes") or {}).get(router) or []:
+            entries.append((ipaddress.ip_network(r["to"]), f"via {r['via']}"))
+        entries.sort(key=lambda e: (-e[0].prefixlen, e[0].network_address))
+        rows = "".join(
+            f"<tr><td><code>{esc(net)}</code></td><td>{esc(hop)}</td></tr>" for net, hop in entries
+        )
+        parts.append(
+            f"<h3>{esc(router)}</h3><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+        )
+    return "".join(parts)
 
 
 def mermaid_diagram(spec):
